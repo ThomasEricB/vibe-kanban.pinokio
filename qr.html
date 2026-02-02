@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Open on Mobile</title>
+    <style>
+      :root {
+        color-scheme: light;
+      }
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "IBM Plex Sans", "Segoe UI", Arial, sans-serif;
+        background: #f7f7f7;
+        color: #111;
+      }
+      .wrap {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        padding: 24px;
+        box-sizing: border-box;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid #e6e6e6;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+        width: min(520px, 100%);
+        display: grid;
+        gap: 12px;
+        justify-items: center;
+      }
+      h1 {
+        margin: 0;
+        font-size: 22px;
+        font-weight: 600;
+      }
+      .lead {
+        margin: 0;
+        font-size: 14px;
+        color: #444;
+        text-align: center;
+      }
+      #qrcode {
+        width: min(320px, 80vw);
+        height: min(320px, 80vw);
+        display: grid;
+        place-items: center;
+        padding: 12px;
+        box-sizing: border-box;
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid #eee;
+      }
+      #qrcode img,
+      #qrcode canvas {
+        width: 100%;
+        height: 100%;
+        max-width: 100%;
+        max-height: 100%;
+        image-rendering: pixelated;
+      }
+      .row {
+        width: 100%;
+        display: grid;
+        gap: 8px;
+      }
+      .url {
+        display: block;
+        padding: 10px 12px;
+        background: #f0f0f0;
+        border-radius: 8px;
+        font-size: 12px;
+        word-break: break-all;
+      }
+      button {
+        padding: 10px 12px;
+        border: 0;
+        border-radius: 8px;
+        background: #111;
+        color: #fff;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .status {
+        font-size: 12px;
+        color: #666;
+        min-height: 16px;
+        margin: 0;
+      }
+      .error {
+        color: #b00020;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="card">
+        <h1>Open on Mobile</h1>
+        <p class="lead">Scan the QR code to open the app on your phone.</p>
+        <div id="qrcode"></div>
+        <div class="row">
+          <code id="url" class="url"></code>
+          <button id="copy" type="button">Copy link</button>
+        </div>
+        <p id="status" class="status" aria-live="polite"></p>
+      </div>
+    </main>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+      (function () {
+        const params = new URLSearchParams(window.location.search);
+        const raw = params.get("u") || "";
+        const status = document.getElementById("status");
+        const urlEl = document.getElementById("url");
+        const copyBtn = document.getElementById("copy");
+        const qrEl = document.getElementById("qrcode");
+
+        let url = raw;
+        try {
+          url = decodeURIComponent(raw);
+        } catch (err) {
+          url = raw;
+        }
+
+        if (!url) {
+          status.textContent = "No URL provided. Start the app first.";
+          status.classList.add("error");
+          copyBtn.disabled = true;
+          return;
+        }
+
+        if (typeof QRCode !== "function") {
+          status.textContent = "QR library failed to load. Check your network.";
+          status.classList.add("error");
+          copyBtn.disabled = true;
+          return;
+        }
+
+        urlEl.textContent = url;
+
+        const styles = window.getComputedStyle(qrEl);
+        const paddingX = parseFloat(styles.paddingLeft) + parseFloat(styles.paddingRight);
+        const paddingY = parseFloat(styles.paddingTop) + parseFloat(styles.paddingBottom);
+        const contentWidth = Math.max(0, qrEl.clientWidth - paddingX);
+        const contentHeight = Math.max(0, qrEl.clientHeight - paddingY);
+        const baseSize = Math.max(160, Math.min(contentWidth || 256, contentHeight || 256));
+        const scale = Math.max(1, Math.round(window.devicePixelRatio || 1));
+        const qrSize = Math.floor(baseSize * scale);
+
+        qrEl.innerHTML = "";
+        new QRCode(qrEl, {
+          text: url,
+          width: qrSize,
+          height: qrSize,
+          colorDark: "#000000",
+          colorLight: "#ffffff",
+          correctLevel: QRCode.CorrectLevel.H,
+        });
+
+        copyBtn.addEventListener("click", async () => {
+          let ok = false;
+          if (navigator.clipboard && window.isSecureContext) {
+            try {
+              await navigator.clipboard.writeText(url);
+              ok = true;
+            } catch (err) {
+              ok = false;
+            }
+          }
+
+          if (!ok) {
+            try {
+              const range = document.createRange();
+              range.selectNodeContents(urlEl);
+              const selection = window.getSelection();
+              selection.removeAllRanges();
+              selection.addRange(range);
+              ok = document.execCommand("copy");
+              selection.removeAllRanges();
+            } catch (err) {
+              ok = false;
+            }
+          }
+
+          status.textContent = ok ? "Copied to clipboard." : "Copy failed. Select and copy the URL.";
+          if (!ok) {
+            status.classList.add("error");
+          } else {
+            status.classList.remove("error");
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -46,12 +46,23 @@ module.exports = {
     if (running) {
       const local = info.local("start.js")
       if (local && local.url) {
-        return [{
+        const mobileHref = local.mobile ? `qr.html?raw=true&u=${encodeURIComponent(local.mobile)}` : null
+        const menu = [{
           default: true,
           icon: "fa-solid fa-rocket",
           text: "Open Web UI",
           href: local.url,
-        }, {
+        }]
+
+        if (mobileHref) {
+          menu.push({
+            icon: "fa-solid fa-qrcode",
+            text: "Open on Mobile",
+            href: mobileHref,
+          })
+        }
+
+        menu.push({
           icon: "fa-solid fa-terminal",
           text: "Terminal",
           href: "start.js",
@@ -63,7 +74,9 @@ module.exports = {
           icon: "fa-solid fa-broom",
           text: "Factory Reset",
           href: "reset.js",
-        }]
+        })
+
+        return menu
       }
 
       return [{

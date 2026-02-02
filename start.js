@@ -11,7 +11,7 @@ module.exports = {
       method: "shell.run",
       params: {
         env: {
-          HOST: "127.0.0.1",
+          HOST: "0.0.0.0",
           PORT: "{{local.port}}"
         },
         path: "app",
@@ -19,7 +19,7 @@ module.exports = {
           "npm exec -- vibe-kanban"
         ],
         on: [{
-          event: "/(http:\\/\\/[^\s]+{{local.port}})/m",
+          event: "/(http:\\/\\/[0-9.:]+)/",
           done: true
         }]
       }
@@ -27,7 +27,8 @@ module.exports = {
     {
       method: "local.set",
       params: {
-        url: "{{input.event[1]}}"
+        url: "http://localhost:{{local.port}}",
+        mobile: "http://{{kernel.peer.host}}:{{local.port}}"
       }
     }
   ]
