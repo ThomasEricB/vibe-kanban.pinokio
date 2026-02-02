@@ -20,12 +20,27 @@ module.exports = {
     },
     {
       when: "{{!exists('app/package.json')}}",
-      method: "shell.run",
+      method: "fs.write",
       params: {
-        path: "app",
-        message: [
-          "npm init -y"
-        ]
+        path: "app/package.json",
+        text: "{\n  \"name\": \"vibe-kanban.pinokio\",\n  \"version\": \"1.0.0\",\n  \"private\": true\n}\n"
+      }
+    },
+    {
+      when: "{{exists('app/package.json')}}",
+      method: "json.set",
+      params: {
+        "app/package.json": {
+          "name": "vibe-kanban.pinokio",
+          "private": true
+        }
+      }
+    },
+    {
+      when: "{{exists('app/package.json')}}",
+      method: "json.rm",
+      params: {
+        "app/package.json": ["scripts.test"]
       }
     },
     {
