@@ -1,0 +1,15 @@
+{
+  "title": "Vibe Kanban",
+  "description": "Local web UI for orchestrating AI coding agents and tasks (BloopAI/vibe-kanban).",
+  "icon": "icon.jpg",
+  "links": [
+    {
+      "title": "GitHub",
+      "value": "https://github.com/BloopAI/vibe-kanban"
+    },
+    {
+      "title": "Docs",
+      "value": "https://vibekanban.com/docs"
+    }
+  ]
+}
