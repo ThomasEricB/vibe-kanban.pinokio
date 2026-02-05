@@ -8,6 +8,7 @@ module.exports = {
       }
     },
     {
+      when: "{{platform !== 'linux'}}",
       method: "shell.run",
       params: {
         env: {
@@ -17,6 +18,20 @@ module.exports = {
         path: "app",
         message: [
           "npm exec -- vibe-kanban"
+        ],
+        on: [{
+          event: "/(http:\\/\\/[0-9.:]+)/",
+          done: true
+        }]
+      }
+    },
+    {
+      when: "{{platform === 'linux'}}",
+      method: "shell.run",
+      params: {
+        path: "app",
+        message: [
+          "HOST=0.0.0.0 PORT={{local.port}} npm exec -- vibe-kanban"
         ],
         on: [{
           event: "/(http:\\/\\/[0-9.:]+)/",
